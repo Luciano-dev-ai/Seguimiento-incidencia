@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seguimiento de Sprint</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <nav class="topbar">
+      <div class="brand-block">
+        <p class="eyebrow">Seguimiento del sprint</p>
+        <strong>Sprint Tracker</strong>
+      </div>
+
+      <div class="nav-links">
+        <button class="nav-link is-active" data-view-target="dashboardView">Dashboard</button>
+        <button class="nav-link" data-view-target="boardView">Tablero</button>
+        <button class="nav-link" data-view-target="formView">Nueva incidencia</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="newIssueButton" class="primary-button">Nueva incidencia</button>
+        <button id="exportButton" class="secondary-button">Exportar JSON</button>
+        <button id="clearDataButton" class="secondary-button">Borrar datos</button>
+        <label class="secondary-button file-label" for="importInput">Importar JSON</label>
+        <input id="importInput" type="file" accept="application/json">
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Panel operativo</p>
+        <h1>Seguimiento simple para usar todos los dias</h1>
+        <p class="hero-copy">
+          Carga incidencias, cambialas de estado y deja registro de bloqueos. Nada mas. Todo queda guardado en JSON local en tu navegador.
+        </p>
+      </div>
+
+      <div class="hero-highlight">
+        <span class="hero-badge">Flujo activo</span>
+        <ul class="hero-flow">
+          <li>To do</li>
+          <li>En curso</li>
+          <li>Revision funcional</li>
+          <li>Revision de codigo</li>
+          <li>A implementar</li>
+          <li>Finalizada / Bloqueada</li>
+        </ul>
+      </div>
+    </header>
+
+    <main class="views">
+      <section id="dashboardView" class="view-panel is-visible">
+        <section class="panel stats-panel">
+          <div class="panel-title-row">
+            <div>
+              <p class="section-kicker">Vista general</p>
+              <h2>Radiografia del sprint</h2>
+            </div>
+          </div>
+          <div id="statsGrid" class="stats-grid"></div>
+          <div class="analysis-grid">
+            <article class="analysis-card">
+              <h3>Bloqueos activos</h3>
+              <div id="blockersList" class="stack-list"></div>
+            </article>
+            <article class="analysis-card wide-card">
+              <h3>Incidencias mas demoradas</h3>
+              <div id="slowIssuesList" class="stack-list"></div>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <section id="boardView" class="view-panel">
+        <section class="panel board-panel">
+          <div class="panel-title-row">
+            <div>
+              <p class="section-kicker">Tablero</p>
+              <h2>Flujo completo</h2>
+            </div>
+          </div>
+          <div id="board" class="board"></div>
+        </section>
+      </section>
+
+      <section id="formView" class="view-panel">
+        <section class="panel form-panel">
+          <div class="panel-title-row">
+            <div>
+              <p class="section-kicker">Carga y edicion</p>
+              <h2 id="formTitle">Nueva incidencia</h2>
+            </div>
+            <button id="clearFormButton" class="text-button">Limpiar</button>
+          </div>
+
+          <form id="issueForm" class="issue-form">
+            <input type="hidden" id="issueId">
+            <div class="form-grid">
+              <label>
+                <span>Titulo</span>
+                <input id="title" name="title" type="text" placeholder="Ej: Ajuste de validacion en onboarding" required>
+              </label>
+
+              <label>
+                <span>Sprint</span>
+                <input id="sprint" name="sprint" type="text" placeholder="Ej: Sprint 14">
+              </label>
+
+              <label>
+                <span>Responsable</span>
+                <input id="assignee" name="assignee" type="text" placeholder="Ej: Lucas">
+              </label>
+
+              <label>
+                <span>Estado actual</span>
+                <select id="status" name="status"></select>
+              </label>
+            </div>
+
+            <label>
+              <span>Detalle</span>
+              <textarea id="description" name="description" rows="3" placeholder="Contexto, alcance, decision pendiente..."></textarea>
+            </label>
+
+            <label>
+              <span>Nota del cambio de estado</span>
+              <textarea id="statusNote" name="statusNote" rows="2" placeholder="Opcional: por que cambio o que se detecto"></textarea>
+            </label>
+
+            <label>
+              <span>Bloqueo actual</span>
+              <textarea id="blockReason" name="blockReason" rows="2" placeholder="Si pasa a bloqueada, deja aca el motivo"></textarea>
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-button">Guardar incidencia</button>
+            </div>
+
+            <p id="formFeedback" class="form-feedback hidden" aria-live="polite"></p>
+          </form>
+        </section>
+      </section>
+
+      <section id="detailView" class="view-panel">
+        <section class="panel detail-panel">
+          <div class="panel-title-row">
+            <div>
+              <p class="section-kicker">Incidencia</p>
+              <h2 id="detailTitle">Detalle de incidencia</h2>
+            </div>
+            <div class="detail-actions">
+              <button id="detailEditButton" class="secondary-button">Editar</button>
+              <button id="detailBackButton" class="text-button">Volver al tablero</button>
+            </div>
+          </div>
+
+          <div id="detailEmptyState" class="empty-state">Selecciona una incidencia para ver el detalle.</div>
+
+          <div id="detailContent" class="detail-content hidden">
+            <div id="detailSummary" class="detail-summary-grid"></div>
+
+            <div class="detail-sections">
+              <article class="analysis-card detail-card">
+                <h3>Tiempos por estado</h3>
+                <div id="statusTimeList" class="stack-list"></div>
+              </article>
+
+              <article class="analysis-card detail-card">
+                <h3>Historial completo</h3>
+                <div id="historyTimeline" class="timeline-list"></div>
+              </article>
+
+              <article class="analysis-card detail-card">
+                <h3>Bloqueos</h3>
+                <div id="blockersTimeline" class="stack-list"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <template id="issueCardTemplate">
+    <article class="issue-card">
+      <div class="issue-card-head">
+        <div>
+          <h3 class="issue-title"></h3>
+          <p class="issue-meta"></p>
+        </div>
+        <span class="issue-age"></span>
+      </div>
+
+      <p class="issue-description"></p>
+
+      <div class="issue-tags"></div>
+
+      <div class="issue-actions">
+        <button class="mini-button detail-button">Ver detalle</button>
+        <button class="mini-button edit-button">Editar</button>
+        <button class="mini-button move-prev-button">Anterior</button>
+        <button class="mini-button move-next-button">Siguiente</button>
+        <button class="mini-button block-button">Bloquear</button>
+      </div>
+
+      <div class="issue-history"></div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
