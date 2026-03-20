@@ -29,28 +29,6 @@
       </div>
     </nav>
 
-    <header class="hero">
-      <div>
-        <p class="eyebrow">Panel operativo</p>
-        <h1>Seguimiento simple para usar todos los dias</h1>
-        <p class="hero-copy">
-          Carga incidencias, cambialas de estado y deja registro de bloqueos. Nada mas. Todo queda guardado en JSON local en tu navegador.
-        </p>
-      </div>
-
-      <div class="hero-highlight">
-        <span class="hero-badge">Flujo activo</span>
-        <ul class="hero-flow">
-          <li>To do</li>
-          <li>En curso</li>
-          <li>Revision funcional</li>
-          <li>Revision de codigo</li>
-          <li>A implementar</li>
-          <li>Finalizada / Bloqueada</li>
-        </ul>
-      </div>
-    </header>
-
     <main class="views">
       <section id="dashboardView" class="view-panel is-visible">
         <section class="panel stats-panel">
@@ -153,6 +131,7 @@
             </div>
             <div class="detail-actions">
               <button id="detailEditButton" class="secondary-button">Editar</button>
+              <button id="detailDeleteButton" class="secondary-button">Eliminar</button>
               <button id="detailBackButton" class="text-button">Volver al tablero</button>
             </div>
           </div>
@@ -201,6 +180,7 @@
       <div class="issue-actions">
         <button class="mini-button detail-button">Ver detalle</button>
         <button class="mini-button edit-button">Editar</button>
+        <button class="mini-button delete-button">Eliminar</button>
         <button class="mini-button move-prev-button">Anterior</button>
         <button class="mini-button move-next-button">Siguiente</button>
         <button class="mini-button block-button">Bloquear</button>

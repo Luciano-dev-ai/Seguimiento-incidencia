@@ -51,6 +51,7 @@ const elements = {
   importInput: document.getElementById("importInput"),
   detailTitle: document.getElementById("detailTitle"),
   detailEditButton: document.getElementById("detailEditButton"),
+  detailDeleteButton: document.getElementById("detailDeleteButton"),
   detailBackButton: document.getElementById("detailBackButton"),
   detailEmptyState: document.getElementById("detailEmptyState"),
   detailContent: document.getElementById("detailContent"),
@@ -88,6 +89,11 @@ function bindEvents() {
   elements.detailEditButton.addEventListener("click", () => {
     if (state.selectedIssueId) {
       fillForm(state.selectedIssueId);
+    }
+  });
+  elements.detailDeleteButton.addEventListener("click", () => {
+    if (state.selectedIssueId) {
+      deleteIssue(state.selectedIssueId);
     }
   });
   elements.detailBackButton.addEventListener("click", () => setActiveView("boardView"));
@@ -378,8 +384,9 @@ function createIssueCard(issue) {
     history.appendChild(pill);
   });
 
-  fragment.querySelector(".edit-button").addEventListener("click", () => fillForm(issue.id));
   fragment.querySelector(".detail-button").addEventListener("click", () => openIssueDetail(issue.id));
+  fragment.querySelector(".edit-button").addEventListener("click", () => fillForm(issue.id));
+  fragment.querySelector(".delete-button").addEventListener("click", () => deleteIssue(issue.id));
   fragment.querySelector(".move-prev-button").addEventListener("click", () => quickMove(issue.id, -1));
   fragment.querySelector(".move-next-button").addEventListener("click", () => quickMove(issue.id, 1));
   fragment.querySelector(".block-button").addEventListener("click", () => quickBlock(issue.id));
@@ -420,6 +427,34 @@ function openIssueDetail(issueId) {
   state.selectedIssueId = issueId;
   renderIssueDetail();
   setActiveView("detailView");
+}
+
+function deleteIssue(issueId) {
+  const issue = state.issues.find((item) => item.id === issueId);
+
+  if (!issue) {
+    return;
+  }
+
+  const confirmed = window.confirm(`Vas a eliminar la incidencia '${issue.title}'. Continuar?`);
+
+  if (!confirmed) {
+    return;
+  }
+
+  state.issues = state.issues.filter((item) => item.id !== issueId);
+
+  if (state.selectedIssueId === issueId) {
+    state.selectedIssueId = null;
+    setActiveView("boardView");
+  }
+
+  if (elements.issueId.value === issueId) {
+    resetForm();
+  }
+
+  saveIssues();
+  render();
 }
 
 function quickMove(issueId, direction) {
